@@ -354,8 +354,11 @@ networking.firewall.checkReversePath = "loose"; # Often needed for Tailscale on 
           # Without this, it wont automatically start since you have not specified when systemd should start it.
           wantedBy = [ "multi-user.target" ];
           requires = [ "create-wireguard-namespace.service" ];
+          # requires alone does not order, without this it can run before the namespace exists.
+          after = [ "create-wireguard-namespace.service" ];
+          before = [ "container@qbittorrent.service" ];
 
-          # If container is stopped or restarted, so is this 
+          # If container is stopped or restarted, so is this
           partOf = [ "container@qbittorrent.service" ];
 
           serviceConfig = {
@@ -365,6 +368,9 @@ networking.firewall.checkReversePath = "loose"; # Often needed for Tailscale on 
             RemainAfterExit = true;
           };
           script = ''
+            # Remove leftovers from a previous run so the script can be rerun
+            ${pkgs.iproute2}/bin/ip link delete veth-qb 2>/dev/null || true
+
             # Create veth pair
             ${pkgs.iproute2}/bin/ip link add veth-qb type veth peer name veth-qb-ns
 
@@ -388,16 +394,13 @@ networking.firewall.checkReversePath = "loose"; # Often needed for Tailscale on 
             ${pkgs.iproute2}/bin/ip link delete veth-qb || true
           '';
         };
-        
-        # Magic, this line turned red errors into white calming beautiful text! The problem was that wg0 setup ran before the container had set up networking namespace
+
+        # wg0 only needs the namespace to exist, which create-wireguard-namespace provides.
+        # Do NOT order it after container@qbittorrent: nixpkgs orders wireguard-wg0 before network.target and containers after network.target,
+        # so that creates an ordering cycle and systemd silently drops wireguard-wg0 at boot (no default route in the namespace -> "Network unreachable").
         systemd.services.wireguard-wg0 = {
-          after = [ "container@qbittorrent.service" ];
-          requires = [ "container@qbittorrent.service" ];
-          # NEW: Restarts WG if container restarts
-          partOf = [ "container@qbittorrent.service" ]; 
-          
-          # NEW: Ensures WG starts automatically when the container starts
-          wantedBy = [ "container@qbittorrent.service" ];
+          requires = [ "create-wireguard-namespace.service" ];
+          after = [ "create-wireguard-namespace.service" ];
         };
         networking.wireguard.interfaces = {
           # "wg0" is the network interface name. You can name the interface arbitrarily.
