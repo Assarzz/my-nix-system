@@ -9,6 +9,8 @@
           dua
           glances
         ];
+
+        programs.nix-ld.enable = true;
       }
     )
   ];
@@ -45,7 +47,6 @@
         ssh = {
           enable = true;
         };
-        nix-ld.enable = true;
       };
     })
 
