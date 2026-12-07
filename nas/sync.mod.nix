@@ -69,6 +69,9 @@ let
             "d ${syncDirPath}/general 0755 assar assar -"
           ];
           networking.firewall.allowedTCPPorts = if currentDeviceName == "insomniac" then [ 8384 ] else [ ];
+          services.borgbackup.jobs = lib.mkIf (currentDeviceName == "insomniac") {
+            nas.paths = [ "${syncDirPath}/general3/backup" ];
+          };
         }
       ];
     };

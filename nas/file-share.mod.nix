@@ -23,6 +23,10 @@ in
         fsType = "ext4";
       };
 
+      services.borgbackup.jobs.nas.paths = [
+        "${conf.nasMountPoint}/${samba-general}/backup"
+      ];
+
       users.users."${samba-general}" = {
         isSystemUser = true; # The difference between normal and system user IN LINUX is purely organizational. UID bellow 1000 is for normal users. However i don't think it has an effect since i set UID explicitly.
         group = samba-general;

@@ -133,6 +133,12 @@ in
       };
     };
 
+    # backup-vaultwarden.timer runs daily at 23:00 and writes consistent SQLite backups to backupDir
+    services.borgbackup.jobs.nas.paths = [
+      config.services.vaultwarden.backupDir
+    ];
+    systemd.services.backup-vaultwarden.onFailure = [ "notify-failure@%n.service" ];
+
     })
 
     # jellyfin server
@@ -243,6 +249,21 @@ in
             };
           };
         };
+
+        # Consistent nightly PostgreSQL dump (runs before Borg backup at 00:15).
+        # Uncompressed SQL deduplicates much better in Borg, which compresses with zstd.
+        services.postgresqlBackup = {
+          enable = true;
+          startAt = "*-*-* 23:30:00";
+          compression = "none";
+        };
+        systemd.timers.postgresqlBackup.timerConfig.Persistent = true;
+        systemd.services.postgresqlBackup.onFailure = [ "notify-failure@%n.service" ];
+
+        services.borgbackup.jobs.nas.paths = [
+          cfg.stateDir
+          config.services.postgresqlBackup.location
+        ];
       }
     )
 

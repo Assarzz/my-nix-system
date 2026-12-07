@@ -19,9 +19,13 @@ If somebody wants to use my system they will have to change these
   nasDomain = "nas.dreamsof.net";
   # Let's Encrypt account email
   acmeEmail = "assarlannerborn@gmail.com";
+  # Email address used for NAS failure alerts (and Gmail SMTP sender)
+  alertEmail = "assarlannerborn@gmail.com";
   nasCifsMountRoot = "/home/assar/mnt";
 
   backupDevice = "/dev/disk/by-label/backup";
+  # Whole disk device (not partition) for hdparm spindown
+  backupDisk = "/dev/disk/by-id/wwn-0x5000039dc8cb1e82";
   backupMountPoint = "/mnt/backup";
 
 }

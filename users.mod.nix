@@ -23,4 +23,11 @@
     }
   ];
 
+    insomniac.modules = [
+    {
+      # sudo commands don't require password, so my beutiful agents can run things yolo mode.
+      security.sudo.wheelNeedsPassword = false;
+    }
+  ];
+
 }

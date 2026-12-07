@@ -15,11 +15,11 @@
             ''ENV{ID_WWN}=="0x5000039dc8cb3799"''
             ''RUN+="${pkgs.hdparm}/bin/hdparm -B 90 $devnode"''
           ])
-          # backup
+          # backup (only on initial add, and standby -y rather than hard sleep -Y which forces a SATA reset on wake)
           (mkRule [
-            ''ACTION=="add|change"''
+            ''ACTION=="add"''
             ''ENV{ID_WWN}=="0x5000039dc8cb1e82"''
-            ''RUN+="${pkgs.hdparm}/bin/hdparm -Y $devnode"''
+            ''RUN+="${pkgs.hdparm}/bin/hdparm -y $devnode"''
           ])
         ]);
     })
